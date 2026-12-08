@@ -1,0 +1,130 @@
+export type ThemeConcept =
+  | 'parallax'
+  | 'minimalist'
+  | 'bento'
+  | 'glassmorphism'
+  | 'neumorphism'
+  | 'neo-brutalism'
+  | 'dark-mode'
+  | 'retro-y2k';
+
+export type LayoutStyle =
+  | 'hero-featured'
+  | 'split-screen'
+  | 'grid-cards'
+  | 'asymmetrical'
+  | 'horizontal-infinite';
+
+export type SectionKind =
+  | 'hero'
+  | 'profile'
+  | 'majors'
+  | 'news'
+  | 'videos'
+  | 'activities'
+  | 'contact';
+
+export interface SiteConfig {
+  schoolName: string;
+  tagline: string;
+  heroTitle: string;
+  heroSubtitle: string;
+  heroImageUrl: string;
+  npsn: string;
+  accreditation: string;
+  foundedYear: string;
+  principalName: string;
+  principalMessageHtml: string;
+  visionHtml: string;
+  missionHtml: string;
+  address: string;
+  phone: string;
+  email: string;
+  operatingHours: string;
+  ppdbStatus: string;
+  statStudents: string;
+  statEmployment: string;
+  statPartners: string;
+  statMajorsCount: string;
+  themeConcept: ThemeConcept;
+  layoutStyle: LayoutStyle;
+}
+
+export interface HomeSection {
+  id: string;
+  kind: SectionKind;
+  title: string;
+  subtitle: string;
+  visible: boolean;
+  order: number;
+}
+
+export interface Major {
+  id: string;
+  code: string;
+  name: string;
+  shortSummary: string;
+  descriptionHtml: string;
+  imageUrl: string;
+  headOfProgram: string;
+  careerProspects: string;
+  quota: number;
+  order: number;
+}
+
+export interface NewsArticle {
+  id: string;
+  title: string;
+  summary: string;
+  contentHtml: string;
+  category: string;
+  author: string;
+  publishedDate: string;
+  readTime: string;
+  imageUrl: string;
+  isHeadline: boolean;
+  order: number;
+}
+
+export interface VideoItem {
+  id: string;
+  title: string;
+  description: string;
+  videoUrl: string;
+  thumbnailUrl: string;
+  duration: string;
+  category: string;
+  order: number;
+}
+
+export interface ActivityItem {
+  id: string;
+  name: string;
+  category: string;
+  schedule: string;
+  advisor: string;
+  descriptionHtml: string;
+  imageUrl: string;
+  achievement: string;
+  order: number;
+}
+
+export interface PpdbInquiry {
+  id: string;
+  studentName: string;
+  email: string;
+  phone: string;
+  targetMajor: string;
+  message: string;
+  status: 'baru' | 'diproses' | 'selesai';
+  createdAt?: string;
+}
+
+export interface SchoolDataState {
+  config: SiteConfig;
+  sections: HomeSection[];
+  majors: Major[];
+  news: NewsArticle[];
+  videos: VideoItem[];
+  activities: ActivityItem[];
+}
