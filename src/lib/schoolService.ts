@@ -23,6 +23,7 @@ import {
   SiteConfig,
   VideoItem,
 } from '../types/school';
+import { normalizeSiteConfig } from '../utils/animationHelpers';
 import { db, handleFirestoreError, OperationType } from './firebase';
 
 const LOCAL_PREVIEW_STORAGE_KEY = 'bakti_nusantara_local_cms_v1';
@@ -66,7 +67,13 @@ export async function loadSchoolData(): Promise<{
 }> {
   const localOverride = loadLocalPreviewData();
   if (localOverride) {
-    return { data: localOverride, source: 'local-preview' };
+    return {
+      data: {
+        ...localOverride,
+        config: normalizeSiteConfig(localOverride.config, DEFAULT_SCHOOL_DATA.config),
+      },
+      source: 'local-preview',
+    };
   }
 
   try {
@@ -123,10 +130,7 @@ export async function loadSchoolData(): Promise<{
 
     return {
       data: {
-        config: {
-          ...DEFAULT_SCHOOL_DATA.config,
-          ...configData,
-        },
+        config: normalizeSiteConfig(configData, DEFAULT_SCHOOL_DATA.config),
         sections,
         majors,
         news,
@@ -166,6 +170,15 @@ function buildConfigPayload(config: SiteConfig) {
     statMajorsCount: clip(config.statMajorsCount, 30),
     themeConcept: config.themeConcept,
     layoutStyle: config.layoutStyle,
+    animLoadingEffect: config.animLoadingEffect,
+    animEntranceEffect: config.animEntranceEffect,
+    animHeroImageEffect: config.animHeroImageEffect,
+    animSpeed: config.animSpeed,
+    animStaggerEnabled: Boolean(config.animStaggerEnabled),
+    animScrollTriggerEnabled: Boolean(config.animScrollTriggerEnabled),
+    animCounterEnabled: Boolean(config.animCounterEnabled),
+    animHoverLiftEnabled: Boolean(config.animHoverLiftEnabled),
+    animScrollProgressEnabled: Boolean(config.animScrollProgressEnabled),
     updatedAt: serverTimestamp(),
   };
 }

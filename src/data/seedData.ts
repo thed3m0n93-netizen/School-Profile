@@ -29,6 +29,15 @@ export const DEFAULT_SCHOOL_DATA: SchoolDataState = {
     statMajorsCount: '4 Program',
     themeConcept: 'parallax',
     layoutStyle: 'hero-featured',
+    animLoadingEffect: 'skeleton-screen',
+    animEntranceEffect: 'slide-up',
+    animHeroImageEffect: 'blur-up',
+    animSpeed: 'normal',
+    animStaggerEnabled: true,
+    animScrollTriggerEnabled: true,
+    animCounterEnabled: true,
+    animHoverLiftEnabled: true,
+    animScrollProgressEnabled: true,
   },
   sections: [
     {

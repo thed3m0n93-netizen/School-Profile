@@ -1,16 +1,33 @@
-import { Check, Eye } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { Check, Eye, Play, RotateCcw } from 'lucide-react';
+import { motion } from 'motion/react';
+import {
+  ANIMATION_SPEED_LIST,
+  ENTRANCE_EFFECT_LIST,
+  HERO_IMAGE_EFFECT_LIST,
+  LOADING_EFFECT_LIST,
+} from '../../config/animations';
 import {
   LAYOUT_STYLE_LIST,
+  THEME_CONCEPTS,
   THEME_CONCEPT_LIST,
 } from '../../config/themes';
-import { LayoutStyle, SiteConfig, ThemeConcept } from '../../types/school';
+import { SiteConfig } from '../../types/school';
+import {
+  getEntranceVariants,
+  getSpeedTiming,
+  getStaggerDelay,
+} from '../../utils/animationHelpers';
+import { SmartImage } from '../common/SmartImage';
+import { PageLoadExperience } from '../public/PageLoadExperience';
 
 interface AdminAppearanceTabProps {
   config: SiteConfig;
   saving: boolean;
-  onUpdateAppearance: (
-    themeConcept: ThemeConcept,
-    layoutStyle: LayoutStyle
+  onUpdateConfigPatch: (
+    patch: Partial<SiteConfig>,
+    statusText?: string
   ) => Promise<void>;
   onPreviewSite: () => void;
 }
@@ -18,19 +35,116 @@ interface AdminAppearanceTabProps {
 export function AdminAppearanceTab({
   config,
   saving,
-  onUpdateAppearance,
+  onUpdateConfigPatch,
   onPreviewSite,
 }: AdminAppearanceTabProps) {
+  const [previewKey, setPreviewKey] = useState(0);
+  const [loaderPreviewOpen, setLoaderPreviewOpen] = useState(false);
+  const [loaderProgress, setLoaderProgress] = useState(0);
+
+  useEffect(() => {
+    if (!loaderPreviewOpen) return;
+    setLoaderProgress(8);
+    const interval = window.setInterval(() => {
+      setLoaderProgress((prev) => {
+        if (prev >= 100) {
+          window.clearInterval(interval);
+          return 100;
+        }
+        return Math.min(100, prev + 8);
+      });
+    }, 95);
+    const doneTimer = window.setTimeout(() => {
+      setLoaderPreviewOpen(false);
+    }, 1800);
+    return () => {
+      window.clearInterval(interval);
+      window.clearTimeout(doneTimer);
+    };
+  }, [loaderPreviewOpen]);
+
+  const activeTheme =
+    THEME_CONCEPTS[config.themeConcept] || THEME_CONCEPTS.parallax;
+  const previewVariants = getEntranceVariants(config.animEntranceEffect, false);
+  const previewTiming = getSpeedTiming(config.animSpeed);
+
+  const toggleRows: {
+    key: keyof Pick<
+      SiteConfig,
+      | 'animStaggerEnabled'
+      | 'animScrollTriggerEnabled'
+      | 'animScrollProgressEnabled'
+      | 'animCounterEnabled'
+      | 'animHoverLiftEnabled'
+    >;
+    label: string;
+    description: string;
+    extraLabel?: string;
+  }[] = [
+    {
+      key: 'animStaggerEnabled',
+      label: 'Staggered Animation (Kemunculan Berurutan)',
+      description:
+        'Memberi jeda tipis beruntun antar kartu jurusan, berita, video, dan kegiatan.',
+    },
+    {
+      key: 'animScrollTriggerEnabled',
+      label: 'Scroll-Triggered Animation (Saat Digulir)',
+      description:
+        'Konten bagian tengah dan bawah halaman baru dimainkan saat pengunjung menggulir layar ke area tersebut.',
+    },
+    {
+      key: 'animScrollProgressEnabled',
+      label: 'Scroll Progress Bar Atas',
+      description:
+        'Garis tipis di tepi paling atas layar yang menampilkan kemajuan membaca halaman secara waktu-nyata.',
+      extraLabel: 'Rekomendasi Tambahan',
+    },
+    {
+      key: 'animCounterEnabled',
+      label: 'Animated Counter Angka Statistik',
+      description:
+        'Angka statistik kampus (jumlah siswa, serapan lulusan, mitra industri) berhitung naik halus saat muncul.',
+      extraLabel: 'Rekomendasi Tambahan',
+    },
+    {
+      key: 'animHoverLiftEnabled',
+      label: 'Hover Micro-Lift Kartu',
+      description:
+        'Memberikan gerakan naik halus 4px pada kartu konten ketika kursor diarahkan.',
+      extraLabel: 'Rekomendasi Tambahan',
+    },
+  ];
+
   return (
-    <div className="space-y-8">
+    <div className="space-y-10">
+      {loaderPreviewOpen &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <PageLoadExperience
+            effect={
+              config.animLoadingEffect === 'none'
+                ? 'skeleton-screen'
+                : config.animLoadingEffect
+            }
+            progress={loaderProgress}
+            schoolName={config.schoolName}
+            tagline={config.tagline}
+            theme={activeTheme}
+            isPreview
+            onDismissPreview={() => setLoaderPreviewOpen(false)}
+          />,
+          document.body
+        )}
+
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-xl font-bold text-slate-900">
-            Konsep Tampilan & Gaya Layout Frontend
+            Konsep Tampilan, Layout & Efek Animasi
           </h2>
           <p className="text-sm text-slate-600 mt-1">
-            Pilih kombinasi konsep visual dan tata letak halaman publik. Perubahan
-            langsung diterapkan ke tampilan situs sekolah.
+            Pilih konsep visual, gaya tata letak, serta efek pemuatan dan animasi
+            konten situs sekolah.
           </p>
         </div>
         <button
@@ -43,7 +157,7 @@ export function AdminAppearanceTab({
         </button>
       </div>
 
-      {/* 8 Konsep Tampilan */}
+      {/* 1. 8 Konsep Tampilan */}
       <section className="space-y-4">
         <h3 className="text-sm font-semibold text-slate-800">
           1. Konsep Tampilan Visual (8 Pilihan)
@@ -58,7 +172,10 @@ export function AdminAppearanceTab({
                 disabled={saving}
                 aria-pressed={active}
                 onClick={() =>
-                  onUpdateAppearance(themeMeta.id, config.layoutStyle)
+                  onUpdateConfigPatch(
+                    { themeConcept: themeMeta.id },
+                    `Konsep visual ${themeMeta.name} diterapkan`
+                  )
                 }
                 className={`text-left p-4 rounded-xl border transition-all cursor-pointer flex flex-col justify-between ${
                   active
@@ -105,7 +222,7 @@ export function AdminAppearanceTab({
         </div>
       </section>
 
-      {/* 5 Gaya Layout */}
+      {/* 2. 5 Gaya Layout */}
       <section className="space-y-4">
         <h3 className="text-sm font-semibold text-slate-800">
           2. Gaya Tata Letak / Layout (5 Pilihan)
@@ -120,7 +237,10 @@ export function AdminAppearanceTab({
                 disabled={saving}
                 aria-pressed={active}
                 onClick={() =>
-                  onUpdateAppearance(config.themeConcept, layoutMeta.id)
+                  onUpdateConfigPatch(
+                    { layoutStyle: layoutMeta.id },
+                    `Tata letak ${layoutMeta.name} diterapkan`
+                  )
                 }
                 className={`text-left p-5 rounded-xl border transition-all cursor-pointer ${
                   active
@@ -145,6 +265,347 @@ export function AdminAppearanceTab({
               </button>
             );
           })}
+        </div>
+      </section>
+
+      {/* 3. Efek Muat Halaman & Animasi Konten */}
+      <section className="space-y-6 pt-6 border-t border-slate-200">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h3 className="text-base font-bold text-slate-900">
+              3. Efek Muat & Animasi Konten
+            </h3>
+            <p className="text-xs sm:text-sm text-slate-600 mt-1">
+              Atur animasi layar pemuatan awal, gerakan masuk kartu, efek gambar
+              resolusi tinggi, hingga perilaku gulir.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setLoaderPreviewOpen(true)}
+            className="px-4 py-2 text-xs sm:text-sm font-semibold bg-blue-700 text-white rounded-lg hover:bg-blue-800 inline-flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <Play className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Pratinjau Efek Muat</span>
+          </button>
+        </div>
+
+        {/* 3A. Efek Pemuatan Halaman */}
+        <div className="space-y-3">
+          <p className="text-xs font-semibold text-slate-700 uppercase tracking-wider">
+            A. Efek Pemuatan Awal (Preloader, Skeleton Screen, Progress Bar)
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {LOADING_EFFECT_LIST.map((opt) => {
+              const active = config.animLoadingEffect === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  disabled={saving}
+                  aria-pressed={active}
+                  onClick={() =>
+                    onUpdateConfigPatch(
+                      { animLoadingEffect: opt.id },
+                      `Efek muat "${opt.name}" diaktifkan`
+                    )
+                  }
+                  className={`text-left p-4 rounded-xl border transition-all cursor-pointer ${
+                    active
+                      ? 'border-blue-700 bg-blue-50/50 ring-2 ring-blue-700/20'
+                      : 'border-slate-200 bg-white hover:border-slate-300'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2 mb-1.5">
+                    <p className="text-sm font-semibold text-slate-900">
+                      {opt.name}
+                    </p>
+                    {active && (
+                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 shrink-0">
+                        <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                        Aktif
+                      </span>
+                    )}
+                  </div>
+                  {opt.isRecommendedExtra && (
+                    <p className="text-[11px] font-semibold text-emerald-700 mb-1">
+                      Rekomendasi Tambahan
+                    </p>
+                  )}
+                  <p className="text-xs text-slate-600 leading-relaxed">
+                    {opt.description}
+                  </p>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* 3B. Entrance / Reveal Animation */}
+        <div className="space-y-3">
+          <p className="text-xs font-semibold text-slate-700 uppercase tracking-wider">
+            B. Entrance / Reveal Animation Saat Elemen Muncul
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {ENTRANCE_EFFECT_LIST.map((opt) => {
+              const active = config.animEntranceEffect === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  disabled={saving}
+                  aria-pressed={active}
+                  onClick={() => {
+                    onUpdateConfigPatch(
+                      { animEntranceEffect: opt.id },
+                      `Animasi masuk "${opt.name}" diaktifkan`
+                    );
+                    setPreviewKey((k) => k + 1);
+                  }}
+                  className={`text-left p-4 rounded-xl border transition-all cursor-pointer ${
+                    active
+                      ? 'border-blue-700 bg-blue-50/50 ring-2 ring-blue-700/20'
+                      : 'border-slate-200 bg-white hover:border-slate-300'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2 mb-1.5">
+                    <p className="text-sm font-semibold text-slate-900">
+                      {opt.name}
+                    </p>
+                    {active && (
+                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 shrink-0">
+                        <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                        Aktif
+                      </span>
+                    )}
+                  </div>
+                  {opt.isRecommendedExtra && (
+                    <p className="text-[11px] font-semibold text-emerald-700 mb-1">
+                      Rekomendasi Tambahan
+                    </p>
+                  )}
+                  <p className="text-xs text-slate-600 leading-relaxed">
+                    {opt.description}
+                  </p>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* 3C. Hero & Image Load Effect */}
+        <div className="space-y-3">
+          <p className="text-xs font-semibold text-slate-700 uppercase tracking-wider">
+            C. Hero & Image Load Effect
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {HERO_IMAGE_EFFECT_LIST.map((opt) => {
+              const active = config.animHeroImageEffect === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  disabled={saving}
+                  aria-pressed={active}
+                  onClick={() => {
+                    onUpdateConfigPatch(
+                      { animHeroImageEffect: opt.id },
+                      `Efek gambar "${opt.name}" diaktifkan`
+                    );
+                    setPreviewKey((k) => k + 1);
+                  }}
+                  className={`text-left p-4 rounded-xl border transition-all cursor-pointer ${
+                    active
+                      ? 'border-blue-700 bg-blue-50/50 ring-2 ring-blue-700/20'
+                      : 'border-slate-200 bg-white hover:border-slate-300'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2 mb-1.5">
+                    <p className="text-sm font-semibold text-slate-900">
+                      {opt.name}
+                    </p>
+                    {active && (
+                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 shrink-0">
+                        <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                        Aktif
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-xs text-slate-600 leading-relaxed">
+                    {opt.description}
+                  </p>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* 3D. Ritme Kecepatan & Sakelar Animasi Tambahan */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div className="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-5 space-y-4">
+            <div>
+              <p className="text-sm font-bold text-slate-900">
+                Pengaturan Stagger, Scroll Trigger & Rekomendasi Tambahan
+              </p>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Aktifkan atau nonaktifkan setiap perilaku animasi sesuai karakter
+                sekolah Anda.
+              </p>
+            </div>
+
+            <div className="divide-y divide-slate-100">
+              {toggleRows.map((row) => {
+                const checked = Boolean(config[row.key]);
+                return (
+                  <div
+                    key={row.key}
+                    className="py-3.5 flex items-center justify-between gap-4"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-slate-900">
+                        {row.label}
+                      </p>
+                      {row.extraLabel && (
+                        <p className="text-[11px] font-semibold text-emerald-700">
+                          {row.extraLabel}
+                        </p>
+                      )}
+                      <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">
+                        {row.description}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={checked}
+                      aria-label={row.label}
+                      disabled={saving}
+                      onClick={() => {
+                        onUpdateConfigPatch(
+                          { [row.key]: !checked },
+                          `${row.label} ${!checked ? 'diaktifkan' : 'dinonaktifkan'}`
+                        );
+                        setPreviewKey((k) => k + 1);
+                      }}
+                      className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${
+                        checked ? 'bg-blue-700' : 'bg-slate-300'
+                      }`}
+                    >
+                      <span
+                        className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow transition ${
+                          checked ? 'translate-x-5' : 'translate-x-0'
+                        }`}
+                      />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="lg:col-span-5 space-y-5">
+            <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
+              <p className="text-sm font-bold text-slate-900">
+                Kecepatan Transisi Animasi
+              </p>
+              <div className="grid grid-cols-3 gap-2">
+                {ANIMATION_SPEED_LIST.map((sp) => {
+                  const active = config.animSpeed === sp.id;
+                  return (
+                    <button
+                      key={sp.id}
+                      type="button"
+                      disabled={saving}
+                      aria-pressed={active}
+                      onClick={() => {
+                        onUpdateConfigPatch(
+                          { animSpeed: sp.id },
+                          `Kecepatan animasi diubah ke ${sp.name}`
+                        );
+                        setPreviewKey((k) => k + 1);
+                      }}
+                      className={`px-3 py-2 text-xs font-semibold rounded-lg border text-center cursor-pointer transition-colors ${
+                        active
+                          ? 'bg-slate-900 text-white border-slate-900'
+                          : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                      }`}
+                    >
+                      {sp.name.split(' ')[0]}
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="text-xs text-slate-500">
+                {
+                  ANIMATION_SPEED_LIST.find((s) => s.id === config.animSpeed)
+                    ?.description
+                }
+              </p>
+            </div>
+
+            {/* Interactive Live Animation Preview Box */}
+            <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <p className="text-sm font-bold text-slate-900">
+                    Simulasi Langsung Animasi Kartu
+                  </p>
+                  <p className="text-xs text-slate-500">
+                    {config.animEntranceEffect} · Stagger{' '}
+                    {config.animStaggerEnabled ? 'Aktif' : 'Nonaktif'}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setPreviewKey((k) => k + 1)}
+                  className="px-3 py-1.5 text-xs font-semibold border border-slate-300 rounded-lg hover:bg-slate-50 inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Putar Ulang</span>
+                </button>
+              </div>
+
+              <div
+                key={previewKey}
+                className="grid grid-cols-3 gap-2.5 p-3 rounded-lg bg-slate-50 border border-slate-200 overflow-hidden"
+              >
+                {[0, 1, 2].map((idx) => (
+                  <motion.div
+                    key={`${previewKey}-${idx}`}
+                    initial={previewVariants.initial}
+                    animate={previewVariants.animate}
+                    whileHover={
+                      config.animHoverLiftEnabled ? { y: -3 } : undefined
+                    }
+                    transition={{
+                      duration: previewTiming.duration,
+                      delay: getStaggerDelay(
+                        idx,
+                        config.animStaggerEnabled,
+                        config.animSpeed
+                      ),
+                      ease: [0.16, 1, 0.3, 1],
+                    }}
+                    className="bg-white border border-slate-200 rounded-lg overflow-hidden"
+                  >
+                    <div className="aspect-[4/3]">
+                      <SmartImage
+                        src={config.heroImageUrl}
+                        alt={`Contoh kartu ${idx + 1}`}
+                        imageEffect={config.animHeroImageEffect}
+                        isHero={idx === 0}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                    <div className="p-2">
+                      <div className="h-2 w-12 bg-slate-200 rounded mb-1.5" />
+                      <div className="h-2.5 w-full bg-slate-800 rounded" />
+                    </div>
+                  </motion.div>
+                ))}
+              </div>
+            </div>
+          </div>
         </div>
       </section>
     </div>

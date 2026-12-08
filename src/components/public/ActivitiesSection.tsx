@@ -1,11 +1,13 @@
 import { ArrowRight } from 'lucide-react';
 import { ThemeConceptMeta } from '../../config/themes';
-import { ActivityItem, HomeSection, LayoutStyle } from '../../types/school';
+import { ActivityItem, HomeSection, LayoutStyle, SiteConfig } from '../../types/school';
 import { SmartImage } from '../common/SmartImage';
+import { RevealBlock, StaggerCard } from './MotionPrimitives';
 
 interface ActivitiesSectionProps {
   section: HomeSection;
   activities: ActivityItem[];
+  config: SiteConfig;
   theme: ThemeConceptMeta;
   layoutStyle: LayoutStyle;
   onSelectActivity: (item: ActivityItem) => void;
@@ -14,6 +16,7 @@ interface ActivitiesSectionProps {
 export function ActivitiesSection({
   section,
   activities,
+  config,
   theme,
   layoutStyle,
   onSelectActivity,
@@ -26,7 +29,7 @@ export function ActivitiesSection({
       className={`py-14 sm:py-20 px-4 sm:px-6 lg:px-8 border-t ${theme.dividerClass}`}
     >
       <div className="max-w-7xl mx-auto">
-        <div className="max-w-2xl mb-10">
+        <RevealBlock config={config} index={0} className="max-w-2xl mb-10">
           <p className={`text-xs font-semibold uppercase tracking-wider mb-2 ${theme.textMuted}`}>
             Kehidupan Kampus
           </p>
@@ -38,7 +41,7 @@ export function ActivitiesSection({
               {section.subtitle}
             </p>
           )}
-        </div>
+        </RevealBlock>
 
         {sorted.length === 0 ? (
           <div className={`p-8 text-center ${theme.cardClass}`}>
@@ -52,9 +55,11 @@ export function ActivitiesSection({
               layoutStyle === 'split-screen' ? 'lg:grid-cols-2' : 'md:grid-cols-2 lg:grid-cols-4'
             } gap-6`}
           >
-            {sorted.map((item) => (
-              <article
+            {sorted.map((item, idx) => (
+              <StaggerCard
                 key={item.id}
+                config={config}
+                index={idx}
                 className={`overflow-hidden flex flex-col justify-between ${theme.cardClass}`}
               >
                 <div>
@@ -62,6 +67,7 @@ export function ActivitiesSection({
                     <SmartImage
                       src={item.imageUrl}
                       alt={item.name}
+                      imageEffect={config.animHeroImageEffect}
                       className="w-full h-full object-cover"
                     />
                   </div>
@@ -92,7 +98,7 @@ export function ActivitiesSection({
                     <ArrowRight className="w-4 h-4" aria-hidden="true" />
                   </button>
                 </div>
-              </article>
+              </StaggerCard>
             ))}
           </div>
         )}

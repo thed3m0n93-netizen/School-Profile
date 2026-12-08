@@ -46,14 +46,22 @@ service cloud.firestore {
         'principalMessageHtml', 'visionHtml', 'missionHtml', 'address',
         'phone', 'email', 'operatingHours', 'ppdbStatus',
         'statStudents', 'statEmployment', 'statPartners', 'statMajorsCount',
-        'themeConcept', 'layoutStyle', 'updatedAt'
+        'themeConcept', 'layoutStyle',
+        'animLoadingEffect', 'animEntranceEffect', 'animHeroImageEffect',
+        'animSpeed', 'animStaggerEnabled', 'animScrollTriggerEnabled',
+        'animCounterEnabled', 'animHoverLiftEnabled', 'animScrollProgressEnabled',
+        'updatedAt'
       ]) && data.keys().hasOnly([
         'schoolName', 'tagline', 'heroTitle', 'heroSubtitle', 'heroImageUrl',
         'npsn', 'accreditation', 'foundedYear', 'principalName',
         'principalMessageHtml', 'visionHtml', 'missionHtml', 'address',
         'phone', 'email', 'operatingHours', 'ppdbStatus',
         'statStudents', 'statEmployment', 'statPartners', 'statMajorsCount',
-        'themeConcept', 'layoutStyle', 'updatedAt'
+        'themeConcept', 'layoutStyle',
+        'animLoadingEffect', 'animEntranceEffect', 'animHeroImageEffect',
+        'animSpeed', 'animStaggerEnabled', 'animScrollTriggerEnabled',
+        'animCounterEnabled', 'animHoverLiftEnabled', 'animScrollProgressEnabled',
+        'updatedAt'
       ]) &&
       isValidString(data.schoolName, 2, 120) &&
       isValidString(data.tagline, 2, 200) &&
@@ -83,6 +91,21 @@ service cloud.firestore {
       data.layoutStyle in [
         'hero-featured', 'split-screen', 'grid-cards', 'asymmetrical', 'horizontal-infinite'
       ] &&
+      data.animLoadingEffect in [
+        'none', 'preloader-spinner', 'skeleton-screen', 'progress-bar', 'curtain-reveal'
+      ] &&
+      data.animEntranceEffect in [
+        'none', 'fade-in', 'slide-up', 'slide-in', 'zoom-in', 'blur-reveal'
+      ] &&
+      data.animHeroImageEffect in [
+        'none', 'blur-up', 'ken-burns', 'zoom-reveal', 'crossfade'
+      ] &&
+      data.animSpeed in ['cepat', 'normal', 'lambat'] &&
+      data.animStaggerEnabled is bool &&
+      data.animScrollTriggerEnabled is bool &&
+      data.animCounterEnabled is bool &&
+      data.animHoverLiftEnabled is bool &&
+      data.animScrollProgressEnabled is bool &&
       data.updatedAt == request.time;
     }
 

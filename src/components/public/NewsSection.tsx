@@ -1,13 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Search } from 'lucide-react';
 import { ThemeConceptMeta } from '../../config/themes';
-import { HomeSection, LayoutStyle, NewsArticle } from '../../types/school';
+import { HomeSection, LayoutStyle, NewsArticle, SiteConfig } from '../../types/school';
 import { filterNewsArticles } from '../../utils/contentHelpers';
 import { SmartImage } from '../common/SmartImage';
+import { RevealBlock, StaggerCard } from './MotionPrimitives';
 
 interface NewsSectionProps {
   section: HomeSection;
   news: NewsArticle[];
+  config: SiteConfig;
   theme: ThemeConceptMeta;
   layoutStyle: LayoutStyle;
   onSelectNews: (article: NewsArticle) => void;
@@ -16,6 +18,7 @@ interface NewsSectionProps {
 export function NewsSection({
   section,
   news,
+  config,
   theme,
   layoutStyle,
   onSelectNews,
@@ -25,6 +28,7 @@ export function NewsSection({
   const [visibleCount, setVisibleCount] = useState(
     layoutStyle === 'horizontal-infinite' ? 3 : 12
   );
+  const [loadingMore, setLoadingMore] = useState(false);
   const sentinelRef = useRef<HTMLDivElement | null>(null);
 
   const categories = useMemo(() => {
@@ -39,7 +43,17 @@ export function NewsSection({
 
   useEffect(() => {
     setVisibleCount(layoutStyle === 'horizontal-infinite' ? 3 : 12);
+    setLoadingMore(false);
   }, [layoutStyle, selectedCategory, searchQuery]);
+
+  const loadMoreNews = () => {
+    if (loadingMore || visibleCount >= filtered.length) return;
+    setLoadingMore(true);
+    window.setTimeout(() => {
+      setVisibleCount((prev) => Math.min(prev + 3, filtered.length));
+      setLoadingMore(false);
+    }, 320);
+  };
 
   // Infinite scroll observer when horizontal-infinite layout is selected
   useEffect(() => {
@@ -49,14 +63,14 @@ export function NewsSection({
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0]?.isIntersecting) {
-          setVisibleCount((prev) => Math.min(prev + 3, filtered.length));
+          loadMoreNews();
         }
       },
       { rootMargin: '120px' }
     );
     observer.observe(node);
     return () => observer.disconnect();
-  }, [layoutStyle, filtered.length]);
+  }, [layoutStyle, filtered.length, visibleCount, loadingMore]);
 
   const displayed = filtered.slice(0, visibleCount);
   const leadStory =
@@ -71,7 +85,11 @@ export function NewsSection({
       className={`py-14 sm:py-20 px-4 sm:px-6 lg:px-8 border-t ${theme.dividerClass}`}
     >
       <div className="max-w-7xl mx-auto">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+        <RevealBlock
+          config={config}
+          index={0}
+          className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10"
+        >
           <div className="max-w-2xl">
             <p className={`text-xs font-semibold uppercase tracking-wider mb-2 ${theme.textMuted}`}>
               Kabar & Publikasi
@@ -102,7 +120,7 @@ export function NewsSection({
               />
             </div>
           </div>
-        </div>
+        </RevealBlock>
 
         {/* Interactive Category Filter Tabs */}
         <div
@@ -139,13 +157,16 @@ export function NewsSection({
           <div className="space-y-8">
             {/* Tier 1: Lead Story (1.3x+ visual salience) */}
             {leadStory && (
-              <article
+              <StaggerCard
+                config={config}
+                index={0}
                 className={`grid grid-cols-1 lg:grid-cols-12 overflow-hidden items-stretch ${theme.cardClass}`}
               >
                 <div className="lg:col-span-7 aspect-[16/10] lg:aspect-auto min-h-[280px] overflow-hidden">
                   <SmartImage
                     src={leadStory.imageUrl}
                     alt={leadStory.title}
+                    imageEffect={config.animHeroImageEffect}
                     className="w-full h-full object-cover"
                   />
                 </div>
@@ -178,15 +199,17 @@ export function NewsSection({
                     </button>
                   </div>
                 </div>
-              </article>
+              </StaggerCard>
             )}
 
             {/* Tier 2: Secondary Stories Grid */}
             {secondaryStories.length > 0 && (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {secondaryStories.map((article) => (
-                  <article
+                {secondaryStories.map((article, idx) => (
+                  <StaggerCard
                     key={article.id}
+                    config={config}
+                    index={idx + 1}
                     className={`overflow-hidden flex flex-col justify-between ${theme.cardClass}`}
                   >
                     <div>
@@ -194,6 +217,7 @@ export function NewsSection({
                         <SmartImage
                           src={article.imageUrl}
                           alt={article.title}
+                          imageEffect={config.animHeroImageEffect}
                           className="w-full h-full object-cover transition-transform duration-300 hover:scale-[1.02]"
                         />
                       </div>
@@ -221,7 +245,22 @@ export function NewsSection({
                         Selengkapnya
                       </button>
                     </div>
-                  </article>
+                  </StaggerCard>
+                ))}
+              </div>
+            )}
+
+            {loadingMore && (
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6" aria-label="Memuat berita tambahan">
+                {[0, 1, 2].map((skeletonIdx) => (
+                  <div key={skeletonIdx} className={`overflow-hidden ${theme.cardClass}`}>
+                    <div className="aspect-[16/10] skeleton-shimmer" />
+                    <div className="p-6 space-y-3">
+                      <div className="h-3 w-36 rounded skeleton-shimmer" />
+                      <div className="h-5 w-4/5 rounded skeleton-shimmer" />
+                      <div className="h-3.5 w-full rounded skeleton-shimmer" />
+                    </div>
+                  </div>
                 ))}
               </div>
             )}
@@ -231,12 +270,13 @@ export function NewsSection({
                 <div ref={sentinelRef} className="pt-4 text-center">
                   <button
                     type="button"
-                    onClick={() =>
-                      setVisibleCount((prev) => Math.min(prev + 3, filtered.length))
-                    }
+                    disabled={loadingMore}
+                    onClick={loadMoreNews}
                     className={`px-5 py-2.5 text-sm font-medium cursor-pointer ${theme.buttonSecondaryClass}`}
                   >
-                    Muat Berita Lainnya ({filtered.length - visibleCount} tersisa)
+                    {loadingMore
+                      ? 'Memuat berita berikutnya...'
+                      : `Muat Berita Lainnya (${filtered.length - visibleCount} tersisa)`}
                   </button>
                 </div>
               )}

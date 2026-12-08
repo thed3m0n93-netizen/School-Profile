@@ -1,12 +1,14 @@
 import { useRef } from 'react';
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { ThemeConceptMeta } from '../../config/themes';
-import { HomeSection, LayoutStyle, Major } from '../../types/school';
+import { HomeSection, LayoutStyle, Major, SiteConfig } from '../../types/school';
 import { SmartImage } from '../common/SmartImage';
+import { RevealBlock, StaggerCard } from './MotionPrimitives';
 
 interface MajorsSectionProps {
   section: HomeSection;
   majors: Major[];
+  config: SiteConfig;
   theme: ThemeConceptMeta;
   layoutStyle: LayoutStyle;
   onSelectMajor: (major: Major) => void;
@@ -15,6 +17,7 @@ interface MajorsSectionProps {
 export function MajorsSection({
   section,
   majors,
+  config,
   theme,
   layoutStyle,
   onSelectMajor,
@@ -34,7 +37,11 @@ export function MajorsSection({
       className={`py-14 sm:py-20 px-4 sm:px-6 lg:px-8 border-t ${theme.dividerClass}`}
     >
       <div className="max-w-7xl mx-auto">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+        <RevealBlock
+          config={config}
+          index={0}
+          className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10"
+        >
           <div className="max-w-2xl">
             <p className={`text-xs font-semibold uppercase tracking-wider mb-2 ${theme.textMuted}`}>
               Konsentrasi Keahlian
@@ -69,7 +76,7 @@ export function MajorsSection({
               </button>
             </div>
           )}
-        </div>
+        </RevealBlock>
 
         {sortedMajors.length === 0 ? (
           <div className={`p-8 text-center ${theme.cardClass}`}>
@@ -82,15 +89,18 @@ export function MajorsSection({
             ref={railRef}
             className="flex gap-5 overflow-x-auto pb-4 snap-x snap-mandatory no-scrollbar"
           >
-            {sortedMajors.map((major) => (
-              <article
+            {sortedMajors.map((major, idx) => (
+              <StaggerCard
                 key={major.id}
+                config={config}
+                index={idx}
                 className={`snap-start shrink-0 w-[300px] sm:w-[360px] overflow-hidden flex flex-col ${theme.cardClass}`}
               >
                 <div className="aspect-[4/3] overflow-hidden">
                   <SmartImage
                     src={major.imageUrl}
                     alt={major.name}
+                    imageEffect={config.animHeroImageEffect}
                     className="w-full h-full object-cover"
                   />
                 </div>
@@ -115,14 +125,16 @@ export function MajorsSection({
                     <ArrowRight className="w-4 h-4" aria-hidden="true" />
                   </button>
                 </div>
-              </article>
+              </StaggerCard>
             ))}
           </div>
         ) : layoutStyle === 'split-screen' ? (
           <div className="space-y-6">
             {sortedMajors.map((major, idx) => (
-              <article
+              <StaggerCard
                 key={major.id}
+                config={config}
+                index={idx}
                 className={`grid grid-cols-1 lg:grid-cols-12 overflow-hidden items-stretch ${theme.cardClass}`}
               >
                 <div
@@ -133,6 +145,7 @@ export function MajorsSection({
                   <SmartImage
                     src={major.imageUrl}
                     alt={major.name}
+                    imageEffect={config.animHeroImageEffect}
                     className="w-full h-full object-cover"
                   />
                 </div>
@@ -167,7 +180,7 @@ export function MajorsSection({
                     </button>
                   </div>
                 </div>
-              </article>
+              </StaggerCard>
             ))}
           </div>
         ) : (
@@ -178,8 +191,10 @@ export function MajorsSection({
                   ? 'md:col-span-2'
                   : '';
               return (
-                <article
+                <StaggerCard
                   key={major.id}
+                  config={config}
+                  index={idx}
                   className={`overflow-hidden flex flex-col justify-between ${spanClass} ${theme.cardClass}`}
                 >
                   <div>
@@ -187,6 +202,7 @@ export function MajorsSection({
                       <SmartImage
                         src={major.imageUrl}
                         alt={major.name}
+                        imageEffect={config.animHeroImageEffect}
                         className="w-full h-full object-cover transition-transform duration-300 hover:scale-[1.02]"
                       />
                     </div>
@@ -212,7 +228,7 @@ export function MajorsSection({
                       <ArrowRight className="w-4 h-4" aria-hidden="true" />
                     </button>
                   </div>
-                </article>
+                </StaggerCard>
               );
             })}
           </div>

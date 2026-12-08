@@ -193,14 +193,13 @@ export function AdminPortal({
     );
   };
 
-  const handleUpdateAppearance = async (
-    themeConcept: ThemeConcept,
-    layoutStyle: LayoutStyle
+  const handleUpdateAppearancePatch = async (
+    patch: Partial<SiteConfig>,
+    statusText = 'Tampilan & animasi situs diperbarui'
   ) => {
     const nextConfig: SiteConfig = {
       ...data.config,
-      themeConcept,
-      layoutStyle,
+      ...patch,
     };
     const nextData: SchoolDataState = {
       ...data,
@@ -209,7 +208,7 @@ export function AdminPortal({
     await commitState(
       nextData,
       () => saveSiteConfigToFirestore(nextConfig),
-      'Tampilan & tata letak situs diperbarui'
+      statusText
     );
   };
 
@@ -1025,7 +1024,7 @@ export function AdminPortal({
             <AdminAppearanceTab
               config={data.config}
               saving={saving}
-              onUpdateAppearance={handleUpdateAppearance}
+              onUpdateConfigPatch={handleUpdateAppearancePatch}
               onPreviewSite={onNavigatePublic}
             />
           )}

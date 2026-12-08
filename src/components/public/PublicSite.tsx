@@ -11,6 +11,7 @@ import { ActivitiesSection } from './ActivitiesSection';
 import { ContactFooterSection } from './ContactFooterSection';
 import { HeroSection } from './HeroSection';
 import { MajorsSection } from './MajorsSection';
+import { ScrollProgressBar } from './MotionPrimitives';
 import { NewsSection } from './NewsSection';
 import { ProfileSection } from './ProfileSection';
 import { PublicHeader } from './PublicHeader';
@@ -58,8 +59,16 @@ export function PublicSite({ data }: PublicSiteProps) {
     <div
       data-theme={config.themeConcept}
       data-layout={layoutStyle}
+      data-loading-effect={config.animLoadingEffect}
+      data-entrance={config.animEntranceEffect}
+      data-hero-effect={config.animHeroImageEffect}
       className={`min-h-screen flex flex-col overflow-x-clip transition-colors ${theme.pageBg}`}
     >
+      <ScrollProgressBar
+        enabled={config.animScrollProgressEnabled}
+        theme={theme}
+      />
+
       <PublicHeader
         schoolName={config.schoolName}
         theme={theme}
@@ -98,6 +107,7 @@ export function PublicSite({ data }: PublicSiteProps) {
                   key={sec.id}
                   section={sec}
                   majors={majors}
+                  config={config}
                   theme={theme}
                   layoutStyle={layoutStyle}
                   onSelectMajor={setSelectedMajor}
@@ -109,6 +119,7 @@ export function PublicSite({ data }: PublicSiteProps) {
                   key={sec.id}
                   section={sec}
                   news={news}
+                  config={config}
                   theme={theme}
                   layoutStyle={layoutStyle}
                   onSelectNews={setSelectedNews}
@@ -120,6 +131,7 @@ export function PublicSite({ data }: PublicSiteProps) {
                   key={sec.id}
                   section={sec}
                   videos={videos}
+                  config={config}
                   theme={theme}
                   layoutStyle={layoutStyle}
                   onSelectVideo={setSelectedVideo}
@@ -131,6 +143,7 @@ export function PublicSite({ data }: PublicSiteProps) {
                   key={sec.id}
                   section={sec}
                   activities={activities}
+                  config={config}
                   theme={theme}
                   layoutStyle={layoutStyle}
                   onSelectActivity={setSelectedActivity}

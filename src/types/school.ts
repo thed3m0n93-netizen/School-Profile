@@ -15,6 +15,30 @@ export type LayoutStyle =
   | 'asymmetrical'
   | 'horizontal-infinite';
 
+export type LoadingEffect =
+  | 'none'
+  | 'preloader-spinner'
+  | 'skeleton-screen'
+  | 'progress-bar'
+  | 'curtain-reveal';
+
+export type EntranceEffect =
+  | 'none'
+  | 'fade-in'
+  | 'slide-up'
+  | 'slide-in'
+  | 'zoom-in'
+  | 'blur-reveal';
+
+export type HeroImageEffect =
+  | 'none'
+  | 'blur-up'
+  | 'ken-burns'
+  | 'zoom-reveal'
+  | 'crossfade';
+
+export type AnimationSpeed = 'cepat' | 'normal' | 'lambat';
+
 export type SectionKind =
   | 'hero'
   | 'profile'
@@ -48,6 +72,15 @@ export interface SiteConfig {
   statMajorsCount: string;
   themeConcept: ThemeConcept;
   layoutStyle: LayoutStyle;
+  animLoadingEffect: LoadingEffect;
+  animEntranceEffect: EntranceEffect;
+  animHeroImageEffect: HeroImageEffect;
+  animSpeed: AnimationSpeed;
+  animStaggerEnabled: boolean;
+  animScrollTriggerEnabled: boolean;
+  animCounterEnabled: boolean;
+  animHoverLiftEnabled: boolean;
+  animScrollProgressEnabled: boolean;
 }
 
 export interface HomeSection {

@@ -1,25 +1,47 @@
 import { useEffect, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { AdminPortal } from './components/admin/AdminPortal';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
+import { PageLoadExperience } from './components/public/PageLoadExperience';
 import { PublicSite } from './components/public/PublicSite';
+import { THEME_CONCEPTS } from './config/themes';
 import { DEFAULT_SCHOOL_DATA } from './data/seedData';
-import { loadSchoolData } from './lib/schoolService';
+import { loadLocalPreviewData, loadSchoolData } from './lib/schoolService';
 import { SchoolDataState } from './types/school';
+import { normalizeSiteConfig } from './utils/animationHelpers';
 
 function isAdminPath(pathname: string): boolean {
   const clean = pathname.replace(/\/+$/, '');
   return clean === '/su' || clean.startsWith('/su/');
 }
 
+function shouldSkipLoaderDelay(): boolean {
+  if (typeof window === 'undefined') return true;
+  if (isAdminPath(window.location.pathname)) return true;
+  const params = new URLSearchParams(window.location.search);
+  return params.get('autostart') === '1';
+}
+
 export default function App() {
   const [pathname, setPathname] = useState<string>(() =>
     typeof window !== 'undefined' ? window.location.pathname : '/'
   );
-  const [schoolData, setSchoolData] = useState<SchoolDataState>(DEFAULT_SCHOOL_DATA);
+  const [schoolData, setSchoolData] = useState<SchoolDataState>(() => {
+    const local = loadLocalPreviewData();
+    if (local) {
+      return {
+        ...local,
+        config: normalizeSiteConfig(local.config, DEFAULT_SCHOOL_DATA.config),
+      };
+    }
+    return DEFAULT_SCHOOL_DATA;
+  });
   const [dataSource, setDataSource] = useState<'firestore' | 'seed' | 'local-preview'>(
     'seed'
   );
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => !shouldSkipLoaderDelay());
+  const [loadProgress, setLoadProgress] = useState(12);
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
     const onPopState = () => {
@@ -31,17 +53,45 @@ export default function App() {
 
   useEffect(() => {
     let mounted = true;
+    const skipDelay =
+      shouldSkipLoaderDelay() ||
+      Boolean(reduceMotion) ||
+      schoolData.config.animLoadingEffect === 'none';
+
+    let progressTimer: number | undefined;
+    if (!skipDelay) {
+      progressTimer = window.setInterval(() => {
+        setLoadProgress((prev) => (prev >= 92 ? 92 : prev + 14));
+      }, 75);
+    }
+
+    const startTime = Date.now();
+    const minVisualMs = skipDelay ? 0 : 620;
+
     loadSchoolData()
       .then((res) => {
         if (!mounted) return;
         setSchoolData(res.data);
         setDataSource(res.source);
+
+        const elapsed = Date.now() - startTime;
+        const remaining = Math.max(0, minVisualMs - elapsed);
+
+        window.setTimeout(() => {
+          if (!mounted) return;
+          setLoadProgress(100);
+          window.setTimeout(() => {
+            if (mounted) setLoading(false);
+          }, skipDelay ? 0 : 120);
+        }, remaining);
       })
-      .finally(() => {
+      .catch(() => {
         if (mounted) setLoading(false);
       });
+
     return () => {
       mounted = false;
+      if (progressTimer) window.clearInterval(progressTimer);
     };
   }, []);
 
@@ -53,17 +103,41 @@ export default function App() {
     }
   };
 
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-[#F7F5F0] text-stone-800">
-        <p className="text-sm font-medium">Memuat portal sekolah...</p>
-      </div>
-    );
-  }
+  const activeTheme =
+    THEME_CONCEPTS[schoolData.config.themeConcept] || THEME_CONCEPTS.parallax;
+
+  const isAdmin = isAdminPath(pathname);
+  const showLoaderOverlay =
+    !isAdmin &&
+    loading &&
+    schoolData.config.animLoadingEffect !== 'none';
 
   return (
     <ErrorBoundary>
-      {isAdminPath(pathname) ? (
+      <AnimatePresence>
+        {showLoaderOverlay && (
+          <motion.div
+            key="page-loader-overlay"
+            initial={{ opacity: 1 }}
+            exit={
+              schoolData.config.animLoadingEffect === 'curtain-reveal'
+                ? { y: '-100%', transition: { duration: 0.55, ease: [0.16, 1, 0.3, 1] } }
+                : { opacity: 0, transition: { duration: 0.28, ease: 'easeOut' } }
+            }
+            className="fixed inset-0 z-50"
+          >
+            <PageLoadExperience
+              effect={schoolData.config.animLoadingEffect}
+              progress={loadProgress}
+              schoolName={schoolData.config.schoolName}
+              tagline={schoolData.config.tagline}
+              theme={activeTheme}
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {isAdmin ? (
         <AdminPortal
           data={schoolData}
           dataSource={dataSource}

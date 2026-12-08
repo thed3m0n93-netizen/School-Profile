@@ -1,12 +1,14 @@
 import { useRef } from 'react';
 import { ChevronLeft, ChevronRight, Play } from 'lucide-react';
 import { ThemeConceptMeta } from '../../config/themes';
-import { HomeSection, LayoutStyle, VideoItem } from '../../types/school';
+import { HomeSection, LayoutStyle, SiteConfig, VideoItem } from '../../types/school';
 import { SmartImage } from '../common/SmartImage';
+import { RevealBlock, StaggerCard } from './MotionPrimitives';
 
 interface VideosSectionProps {
   section: HomeSection;
   videos: VideoItem[];
+  config: SiteConfig;
   theme: ThemeConceptMeta;
   layoutStyle: LayoutStyle;
   onSelectVideo: (video: VideoItem) => void;
@@ -15,6 +17,7 @@ interface VideosSectionProps {
 export function VideosSection({
   section,
   videos,
+  config,
   theme,
   layoutStyle,
   onSelectVideo,
@@ -36,7 +39,11 @@ export function VideosSection({
       className={`py-14 sm:py-20 px-4 sm:px-6 lg:px-8 border-t ${theme.dividerClass}`}
     >
       <div className="max-w-7xl mx-auto">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+        <RevealBlock
+          config={config}
+          index={0}
+          className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10"
+        >
           <div className="max-w-2xl">
             <p className={`text-xs font-semibold uppercase tracking-wider mb-2 ${theme.textMuted}`}>
               Dokumentasi Visual
@@ -71,7 +78,7 @@ export function VideosSection({
               </button>
             </div>
           )}
-        </div>
+        </RevealBlock>
 
         {sorted.length === 0 ? (
           <div className={`p-8 text-center ${theme.cardClass}`}>
@@ -88,9 +95,11 @@ export function VideosSection({
                 : 'grid grid-cols-1 md:grid-cols-3 gap-6'
             }
           >
-            {sorted.map((video) => (
-              <article
+            {sorted.map((video, idx) => (
+              <StaggerCard
                 key={video.id}
+                config={config}
+                index={idx}
                 className={`overflow-hidden flex flex-col justify-between ${
                   layoutStyle === 'horizontal-infinite'
                     ? 'snap-start shrink-0 w-[300px] sm:w-[370px]'
@@ -102,9 +111,10 @@ export function VideosSection({
                     <SmartImage
                       src={video.thumbnailUrl}
                       alt={video.title}
+                      imageEffect={config.animHeroImageEffect}
                       className="w-full h-full object-cover"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent flex items-center justify-center">
+                    <div className="absolute inset-0 z-20 bg-gradient-to-t from-black/75 via-black/20 to-transparent flex items-center justify-center">
                       <button
                         type="button"
                         aria-label={`Putar video ${video.title}`}
@@ -137,7 +147,7 @@ export function VideosSection({
                     Tonton Video
                   </button>
                 </div>
-              </article>
+              </StaggerCard>
             ))}
           </div>
         )}

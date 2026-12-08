@@ -49,6 +49,46 @@
             "horizontal-infinite"
           ]
         },
+        "animLoadingEffect": {
+          "type": "string",
+          "enum": [
+            "none",
+            "preloader-spinner",
+            "skeleton-screen",
+            "progress-bar",
+            "curtain-reveal"
+          ]
+        },
+        "animEntranceEffect": {
+          "type": "string",
+          "enum": [
+            "none",
+            "fade-in",
+            "slide-up",
+            "slide-in",
+            "zoom-in",
+            "blur-reveal"
+          ]
+        },
+        "animHeroImageEffect": {
+          "type": "string",
+          "enum": [
+            "none",
+            "blur-up",
+            "ken-burns",
+            "zoom-reveal",
+            "crossfade"
+          ]
+        },
+        "animSpeed": {
+          "type": "string",
+          "enum": ["cepat", "normal", "lambat"]
+        },
+        "animStaggerEnabled": { "type": "boolean" },
+        "animScrollTriggerEnabled": { "type": "boolean" },
+        "animCounterEnabled": { "type": "boolean" },
+        "animHoverLiftEnabled": { "type": "boolean" },
+        "animScrollProgressEnabled": { "type": "boolean" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": [
@@ -75,6 +115,15 @@
         "statMajorsCount",
         "themeConcept",
         "layoutStyle",
+        "animLoadingEffect",
+        "animEntranceEffect",
+        "animHeroImageEffect",
+        "animSpeed",
+        "animStaggerEnabled",
+        "animScrollTriggerEnabled",
+        "animCounterEnabled",
+        "animHoverLiftEnabled",
+        "animScrollProgressEnabled",
         "updatedAt"
       ]
     },

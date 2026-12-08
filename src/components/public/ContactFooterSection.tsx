@@ -1,6 +1,7 @@
 import { ArrowRight, Clock, Mail, MapPin, Phone } from 'lucide-react';
 import { ThemeConceptMeta } from '../../config/themes';
 import { HomeSection, SiteConfig } from '../../types/school';
+import { RevealBlock, StaggerCard } from './MotionPrimitives';
 
 interface ContactFooterSectionProps {
   section?: HomeSection;
@@ -25,7 +26,11 @@ export function ContactFooterSection({
           className={`py-14 sm:py-20 px-4 sm:px-6 lg:px-8 border-t ${theme.dividerClass}`}
         >
           <div className="max-w-7xl mx-auto">
-            <div className={`p-7 sm:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center ${theme.cardAltClass}`}>
+            <RevealBlock
+              config={config}
+              index={0}
+              className={`p-7 sm:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center ${theme.cardAltClass}`}
+            >
               <div className="lg:col-span-7 space-y-4">
                 <p className={`text-xs font-semibold uppercase tracking-wider ${theme.textMuted}`}>
                   {config.ppdbStatus}
@@ -50,7 +55,7 @@ export function ContactFooterSection({
                 </div>
               </div>
 
-              <div className={`lg:col-span-5 p-6 space-y-4 text-sm ${theme.cardClass}`}>
+              <StaggerCard config={config} index={1} className={`lg:col-span-5 p-6 space-y-4 text-sm ${theme.cardClass}`}>
                 <div className="flex items-start gap-3">
                   <MapPin className="w-4 h-4 shrink-0 mt-1 opacity-75" aria-hidden="true" />
                   <div>
@@ -79,8 +84,8 @@ export function ContactFooterSection({
                     <p className={theme.textMuted}>{config.operatingHours}</p>
                   </div>
                 </div>
-              </div>
-            </div>
+              </StaggerCard>
+            </RevealBlock>
           </div>
         </section>
       )}

@@ -4,6 +4,7 @@ import { ArrowRight } from 'lucide-react';
 import { ThemeConceptMeta } from '../../config/themes';
 import { LayoutStyle, NewsArticle, SiteConfig } from '../../types/school';
 import { SmartImage } from '../common/SmartImage';
+import { AnimatedStatValue, RevealBlock, StaggerCard } from './MotionPrimitives';
 
 interface HeroSectionProps {
   config: SiteConfig;
@@ -41,7 +42,12 @@ export function HeroSection({
       <section id="top" ref={containerRef} className="pt-8 pb-14 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-            <div className={`lg:col-span-7 p-7 sm:p-10 flex flex-col justify-between ${theme.cardClass}`}>
+            <RevealBlock
+              config={config}
+              index={0}
+              immediatelyVisible
+              className={`lg:col-span-7 p-7 sm:p-10 flex flex-col justify-between ${theme.cardClass}`}
+            >
               <div>
                 <p className={`text-xs font-medium mb-4 ${theme.textMuted}`}>
                   NPSN {config.npsn} · {config.accreditation} · Berdiri {config.foundedYear}
@@ -71,38 +77,72 @@ export function HeroSection({
                   Jelajahi Kejuruan
                 </a>
               </div>
-            </div>
+            </RevealBlock>
 
             <div className="lg:col-span-5 grid grid-cols-2 gap-5">
-              <div className={`col-span-2 overflow-hidden relative min-h-[240px] ${theme.cardClass}`}>
+              <StaggerCard
+                config={config}
+                index={1}
+                immediatelyVisible
+                className={`col-span-2 overflow-hidden relative min-h-[240px] ${theme.cardClass}`}
+              >
                 <SmartImage
                   src={config.heroImageUrl}
                   alt={config.schoolName}
+                  imageEffect={config.animHeroImageEffect}
+                  isHero
                   className="w-full h-full object-cover min-h-[240px]"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent flex items-end p-5">
+                <div className="absolute inset-0 z-20 bg-gradient-to-t from-black/75 via-black/20 to-transparent flex items-end p-5 pointer-events-none">
                   <p className="text-white text-sm font-medium">
                     {config.tagline}
                   </p>
                 </div>
-              </div>
+              </StaggerCard>
 
-              <div className={`p-5 flex flex-col justify-between ${theme.cardAltClass}`}>
+              <StaggerCard
+                config={config}
+                index={2}
+                immediatelyVisible
+                className={`p-5 flex flex-col justify-between ${theme.cardAltClass}`}
+              >
                 <span className={`text-xs ${theme.textMuted}`}>Serapan Lulusan</span>
-                <p className="text-3xl font-bold tabular-nums mt-2">{config.statEmployment}</p>
+                <p className="text-3xl font-bold tabular-nums mt-2">
+                  <AnimatedStatValue
+                    value={config.statEmployment}
+                    enabled={config.animCounterEnabled}
+                    speed={config.animSpeed}
+                  />
+                </p>
                 <span className={`text-xs mt-1 ${theme.textMuted}`}>Bekerja & Wirausaha</span>
-              </div>
+              </StaggerCard>
 
-              <div className={`p-5 flex flex-col justify-between ${theme.cardClass}`}>
+              <StaggerCard
+                config={config}
+                index={3}
+                immediatelyVisible
+                className={`p-5 flex flex-col justify-between ${theme.cardClass}`}
+              >
                 <span className={`text-xs ${theme.textMuted}`}>Mitra Industri</span>
-                <p className="text-3xl font-bold tabular-nums mt-2">{config.statPartners}</p>
+                <p className="text-3xl font-bold tabular-nums mt-2">
+                  <AnimatedStatValue
+                    value={config.statPartners}
+                    enabled={config.animCounterEnabled}
+                    speed={config.animSpeed}
+                  />
+                </p>
                 <span className={`text-xs mt-1 ${theme.textMuted}`}>Praktik & Penyerapan</span>
-              </div>
+              </StaggerCard>
             </div>
           </div>
 
           {headlineNews && (
-            <div className={`mt-5 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${theme.cardClass}`}>
+            <RevealBlock
+              config={config}
+              index={4}
+              immediatelyVisible
+              className={`mt-5 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${theme.cardClass}`}
+            >
               <div className="min-w-0">
                 <p className={`text-xs font-semibold ${theme.textMuted}`}>
                   Headline Kampus · {headlineNews.publishedDate}
@@ -118,7 +158,7 @@ export function HeroSection({
               >
                 Baca Headline
               </button>
-            </div>
+            </RevealBlock>
           )}
         </div>
       </section>
@@ -131,7 +171,12 @@ export function HeroSection({
       <section id="top" ref={containerRef} className="py-10 sm:py-16 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
-            <div className={`p-7 sm:p-12 flex flex-col justify-between ${theme.cardClass}`}>
+            <RevealBlock
+              config={config}
+              index={0}
+              immediatelyVisible
+              className={`p-7 sm:p-12 flex flex-col justify-between ${theme.cardClass}`}
+            >
               <div>
                 {theme.id === 'retro-y2k' && (
                   <div className="mb-5 pb-2 border-b-2 border-[#1E293B] flex items-center justify-between text-xs font-mono-tabular">
@@ -168,39 +213,53 @@ export function HeroSection({
                   Lihat Kejuruan
                 </a>
               </div>
-            </div>
+            </RevealBlock>
 
-            <div className={`overflow-hidden relative min-h-[340px] lg:min-h-[480px] ${theme.cardClass}`}>
+            <RevealBlock
+              config={config}
+              index={1}
+              immediatelyVisible
+              className={`overflow-hidden relative min-h-[340px] lg:min-h-[480px] ${theme.cardClass}`}
+            >
               <motion.div style={{ y: parallaxY }} className="w-full h-full">
                 <SmartImage
                   src={config.heroImageUrl}
                   alt={config.schoolName}
+                  imageEffect={config.animHeroImageEffect}
+                  isHero
                   className="w-full h-full lg:h-full object-cover min-h-[340px]"
                 />
               </motion.div>
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent p-6">
+              <div className="absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-black/80 via-black/35 to-transparent p-6 pointer-events-none">
                 <p className="text-white text-sm font-medium">{config.ppdbStatus}</p>
               </div>
-            </div>
+            </RevealBlock>
           </div>
 
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
-            <div className={`p-5 ${theme.cardClass}`}>
-              <p className={`text-xs ${theme.textMuted}`}>Siswa Aktif</p>
-              <p className="text-2xl font-bold tabular-nums mt-1">{config.statStudents}</p>
-            </div>
-            <div className={`p-5 ${theme.cardClass}`}>
-              <p className={`text-xs ${theme.textMuted}`}>Serapan Industri</p>
-              <p className="text-2xl font-bold tabular-nums mt-1">{config.statEmployment}</p>
-            </div>
-            <div className={`p-5 ${theme.cardClass}`}>
-              <p className={`text-xs ${theme.textMuted}`}>Mitra DUDI</p>
-              <p className="text-2xl font-bold tabular-nums mt-1">{config.statPartners}</p>
-            </div>
-            <div className={`p-5 ${theme.cardClass}`}>
-              <p className={`text-xs ${theme.textMuted}`}>Konsentrasi Keahlian</p>
-              <p className="text-2xl font-bold tabular-nums mt-1">{config.statMajorsCount}</p>
-            </div>
+            {[
+              { label: 'Siswa Aktif', val: config.statStudents },
+              { label: 'Serapan Industri', val: config.statEmployment },
+              { label: 'Mitra DUDI', val: config.statPartners },
+              { label: 'Konsentrasi Keahlian', val: config.statMajorsCount },
+            ].map((item, idx) => (
+              <StaggerCard
+                key={item.label}
+                config={config}
+                index={idx}
+                immediatelyVisible
+                className={`p-5 ${theme.cardClass}`}
+              >
+                <p className={`text-xs ${theme.textMuted}`}>{item.label}</p>
+                <p className="text-2xl font-bold tabular-nums mt-1">
+                  <AnimatedStatValue
+                    value={item.val}
+                    enabled={config.animCounterEnabled}
+                    speed={config.animSpeed}
+                  />
+                </p>
+              </StaggerCard>
+            ))}
           </div>
         </div>
       </section>
@@ -213,7 +272,7 @@ export function HeroSection({
       <section id="top" ref={containerRef} className="py-10 sm:py-16 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
-            <div className="lg:col-span-8">
+            <RevealBlock config={config} index={0} immediatelyVisible className="lg:col-span-8">
               <p className={`text-xs font-medium mb-3 ${theme.textMuted}`}>
                 {config.schoolName} · NPSN {config.npsn} · {config.accreditation}
               </p>
@@ -222,8 +281,8 @@ export function HeroSection({
               >
                 {config.heroTitle}
               </h1>
-            </div>
-            <div className="lg:col-span-4 space-y-4">
+            </RevealBlock>
+            <RevealBlock config={config} index={1} immediatelyVisible className="lg:col-span-4 space-y-4">
               <p className={`text-sm sm:text-base leading-relaxed ${theme.textMuted}`}>
                 {config.heroSubtitle}
               </p>
@@ -243,20 +302,32 @@ export function HeroSection({
                   Berita Terkini
                 </a>
               </div>
-            </div>
+            </RevealBlock>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mt-8 items-stretch">
-            <div className={`lg:col-span-9 overflow-hidden relative min-h-[320px] sm:min-h-[440px] ${theme.cardClass}`}>
+            <RevealBlock
+              config={config}
+              index={2}
+              immediatelyVisible
+              className={`lg:col-span-9 overflow-hidden relative min-h-[320px] sm:min-h-[440px] ${theme.cardClass}`}
+            >
               <motion.div style={{ y: parallaxY }} className="w-full h-full">
                 <SmartImage
                   src={config.heroImageUrl}
                   alt={config.schoolName}
+                  imageEffect={config.animHeroImageEffect}
+                  isHero
                   className="w-full h-[360px] sm:h-[460px] object-cover"
                 />
               </motion.div>
-            </div>
-            <div className={`lg:col-span-3 p-6 flex flex-col justify-between ${theme.cardAltClass}`}>
+            </RevealBlock>
+            <StaggerCard
+              config={config}
+              index={3}
+              immediatelyVisible
+              className={`lg:col-span-3 p-6 flex flex-col justify-between ${theme.cardAltClass}`}
+            >
               <div>
                 <p className={`text-xs font-semibold mb-2 ${theme.textMuted}`}>
                   Fokus Utama Kampus
@@ -280,14 +351,14 @@ export function HeroSection({
                   </button>
                 </div>
               )}
-            </div>
+            </StaggerCard>
           </div>
         </div>
       </section>
     );
   }
 
-  // Default: Hero / Featured Image (also covers parallax hero, grid-cards hero, horizontal-infinite hero)
+  // Default: Hero / Featured Image
   return (
     <section id="top" ref={containerRef} className="pb-12">
       <div className="relative overflow-hidden min-h-[460px] sm:min-h-[540px] flex items-end">
@@ -298,16 +369,18 @@ export function HeroSection({
           <SmartImage
             src={config.heroImageUrl}
             alt={config.schoolName}
+            imageEffect={config.animHeroImageEffect}
+            isHero
             className="w-full h-full object-cover"
           />
         </motion.div>
         <div
-          className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/50 to-black/25 pointer-events-none"
+          className="absolute inset-0 z-10 bg-gradient-to-t from-black/85 via-black/50 to-black/25 pointer-events-none"
           aria-hidden="true"
         />
 
-        <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
-          <div className="max-w-3xl text-white">
+        <div className="relative z-20 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+          <RevealBlock config={config} index={0} immediatelyVisible className="max-w-3xl text-white">
             <p className="text-xs sm:text-sm font-medium text-white/85 mb-3">
               NPSN {config.npsn} · {config.accreditation} · Didirikan {config.foundedYear}
             </p>
@@ -335,41 +408,43 @@ export function HeroSection({
                 Jelajahi Program Kejuruan
               </a>
             </div>
-          </div>
+          </RevealBlock>
         </div>
       </div>
 
       {/* Claim-to-proof operational & KPI strip directly below Hero */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className={`p-5 ${theme.cardClass}`}>
-            <p className={`text-xs ${theme.textMuted}`}>Peserta Didik Aktif</p>
-            <p className="text-2xl sm:text-3xl font-bold tabular-nums mt-1">
-              {config.statStudents}
-            </p>
-          </div>
-          <div className={`p-5 ${theme.cardClass}`}>
-            <p className={`text-xs ${theme.textMuted}`}>Tingkat Serapan Industri</p>
-            <p className="text-2xl sm:text-3xl font-bold tabular-nums mt-1">
-              {config.statEmployment}
-            </p>
-          </div>
-          <div className={`p-5 ${theme.cardClass}`}>
-            <p className={`text-xs ${theme.textMuted}`}>Mitra DUDI Terdaftar</p>
-            <p className="text-2xl sm:text-3xl font-bold tabular-nums mt-1">
-              {config.statPartners}
-            </p>
-          </div>
-          <div className={`p-5 ${theme.cardClass}`}>
-            <p className={`text-xs ${theme.textMuted}`}>Konsentrasi Keahlian</p>
-            <p className="text-2xl sm:text-3xl font-bold tabular-nums mt-1">
-              {config.statMajorsCount}
-            </p>
-          </div>
+          {[
+            { label: 'Peserta Didik Aktif', val: config.statStudents },
+            { label: 'Tingkat Serapan Industri', val: config.statEmployment },
+            { label: 'Mitra DUDI Terdaftar', val: config.statPartners },
+            { label: 'Konsentrasi Keahlian', val: config.statMajorsCount },
+          ].map((stat, idx) => (
+            <StaggerCard
+              key={stat.label}
+              config={config}
+              index={idx}
+              immediatelyVisible
+              className={`p-5 ${theme.cardClass}`}
+            >
+              <p className={`text-xs ${theme.textMuted}`}>{stat.label}</p>
+              <p className="text-2xl sm:text-3xl font-bold tabular-nums mt-1">
+                <AnimatedStatValue
+                  value={stat.val}
+                  enabled={config.animCounterEnabled}
+                  speed={config.animSpeed}
+                />
+              </p>
+            </StaggerCard>
+          ))}
         </div>
 
         {headlineNews && (
-          <div
+          <RevealBlock
+            config={config}
+            index={4}
+            immediatelyVisible
             className={`mt-4 p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${theme.cardAltClass}`}
           >
             <div className="min-w-0">
@@ -387,7 +462,7 @@ export function HeroSection({
             >
               Baca Berita
             </button>
-          </div>
+          </RevealBlock>
         )}
       </div>
     </section>

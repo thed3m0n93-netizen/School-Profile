@@ -18,5 +18,5 @@
 8. Resource poisoning: 1MB string in `news.title` or `inquiry.message` -> PERMISSION_DENIED
 9. Invalid document ID (`../../../etc/passwd` or >128 chars) on `/majors/{id}` -> PERMISSION_DENIED
 10. Self-escalation: signed-in non-admin writing to `/admins/{uid}` -> PERMISSION_DENIED
-11. Invalid `themeConcept` enum value (`"hacking-theme"`) in `/site_config/main` -> PERMISSION_DENIED
+11. Invalid `themeConcept` or `animLoadingEffect` enum value (`"hacking-theme"`) in `/site_config/main` -> PERMISSION_DENIED
 12. Client-spoofed `updatedAt` timestamp in `/sections/sec-hero` -> PERMISSION_DENIED
